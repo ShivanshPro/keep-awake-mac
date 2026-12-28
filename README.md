@@ -1,3 +1,5 @@
+<img src="docs/icon.png" alt="" width="128">
+
 # Keep Awake
 
 A small, free menu bar app that stops your Mac from going to sleep. Click the cup to turn it on, and click again to turn it off.
@@ -24,16 +26,27 @@ The app is one Swift file with no dependencies. It makes no network requests and
 
 ## Requirements
 
-- macOS 13 or later
-- Apple's Command Line Tools, to build the app:
+macOS 13 or later, on an Apple silicon or Intel Mac.
 
-  ```bash
-  xcode-select --install
-  ```
-
-It was developed and tested on an Apple silicon Mac running macOS 27. The build script also targets Intel Macs, but that hasn't been tested, and the chip temperature will probably show as "not available" there.
+It was developed and tested on an Apple silicon Mac running macOS 27. The download also includes an Intel version, but that hasn't been tested, and the chip temperature will probably show as "not available" there.
 
 ## Install
+
+1. Download **Keep-Awake.dmg** from the [latest release](https://github.com/ShivanshPro/keep-awake-mac/releases/latest).
+2. Open it and drag **Keep Awake** to **Applications**.
+3. Open **Keep Awake** from Applications. The cup appears in the menu bar.
+
+**The first time you open it,** macOS says it can't verify the app, because the app isn't notarized by Apple. To allow it:
+
+1. Close the message.
+2. Open **System Settings > Privacy & Security** and scroll down to **Security**.
+3. Click **Open Anyway** next to Keep Awake, then confirm.
+
+If you'd rather not do that, build the app yourself.
+
+### Build it yourself
+
+You need Apple's Command Line Tools. To get them, run `xcode-select --install`.
 
 ```bash
 git clone https://github.com/ShivanshPro/keep-awake-mac.git
@@ -41,7 +54,7 @@ cd keep-awake-mac
 bash build.sh --install
 ```
 
-This builds the app, copies it to the `Applications` folder in your home folder, and opens it. To build without installing, run `bash build.sh` and look in the `build` folder.
+This builds the app, copies it to the `Applications` folder in your home folder, and opens it. To build without installing, run `bash build.sh`. To make the DMG, run `bash build.sh --dmg`. Both put the result in the `build` folder.
 
 **Can't see the cup?** On a crowded menu bar, macOS may hide it. Quit a menu bar app you don't need, or hold ⌘ Command and drag the cup to the right.
 
@@ -95,7 +108,8 @@ sudo pmset -a disablesleep 0
 | --- | --- |
 | `main.swift` | The whole app |
 | `Info.plist` | App details. `LSUIElement` keeps the app out of the Dock |
-| `build.sh` | Compiles, signs locally and optionally installs the app |
+| `AppIcon.icns` | The app icon |
+| `build.sh` | Compiles and signs the app, and optionally installs it or makes the DMG |
 
 `main.swift` has two classes.
 
@@ -131,7 +145,7 @@ The app ends the mode by deleting the flag file, so no second password is needed
 ## Uninstall
 
 1. Turn off **Open at Login** in the menu, then choose **Quit**.
-2. Delete `Keep Awake.app` from the `Applications` folder in your home folder.
+2. Delete `Keep Awake.app` from Applications. If you built it yourself, it is in the `Applications` folder in your home folder.
 3. To remove the saved settings too:
 
    ```bash

@@ -403,12 +403,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             credits.append(NSAttributedString(string: title, attributes: link))
             credits.append(NSAttributedString(string: "\n", attributes: style))
         }
-        var options: [NSApplication.AboutPanelOptionKey: Any] = [.credits: credits]
-        let look = NSImage.SymbolConfiguration(pointSize: 56, weight: .regular).applying(.init(paletteColors: [.systemBrown]))
-        if let icon = NSImage(systemSymbolName: "cup.and.saucer.fill", accessibilityDescription: "Keep Awake")?
-            .withSymbolConfiguration(look) { options[.applicationIcon] = icon }
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(options: options)
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
 
     @objc private func settingsChanged() {
