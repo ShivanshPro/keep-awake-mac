@@ -6,6 +6,8 @@ A small, free menu bar app that stops your Mac from going to sleep. Click the cu
 
 It can also keep the Mac running with the lid closed, and it turns itself off after a set time, on low battery, or when the Mac gets too hot.
 
+**Jump to:** [Features](#features) · [Requirements](#requirements) · [Install](#install) · [Use](#use) · [Settings](#settings) · [Lid-closed mode](#lid-closed-mode) · [How the code works](#how-the-code-works) · [Uninstall](#uninstall) · [Contributing](#contributing) · [Credits](#credits) · [License](#license) · [Opening an app that isn't notarized](#opening-an-app-that-isnt-notarized)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png">
   <img src="docs/settings-light.png" alt="The Keep Awake Settings window" width="504">
@@ -36,13 +38,7 @@ It was developed and tested on an Apple silicon Mac running macOS 27. The downlo
 2. Open it and drag **Keep Awake** to **Applications**.
 3. Open **Keep Awake** from Applications. The cup appears in the menu bar.
 
-**The first time you open it,** macOS says it can't verify the app, because the app isn't notarized by Apple. To allow it:
-
-1. Close the message.
-2. Open **System Settings > Privacy & Security** and scroll down to **Security**.
-3. Click **Open Anyway** next to Keep Awake, then confirm.
-
-If you'd rather not do that, build the app yourself.
+The first time you open it, macOS says it can't verify the app. See [Opening an app that isn't notarized](#opening-an-app-that-isnt-notarized) for the steps.
 
 ### Build it yourself
 
@@ -163,3 +159,44 @@ Made by [iShivansh](https://ishivansh.com) ([GitHub](https://github.com/Shivansh
 ## License
 
 [MIT](LICENSE). You are free to use, change and share it.
+
+## Opening an app that isn't notarized
+
+### Why macOS shows a warning
+
+Apple checks, or "notarizes", apps from developers who pay for its Developer Program. Keep Awake is free and isn't notarized, so macOS blocks it the first time you open it. The warning means Apple hasn't checked the app. It doesn't mean macOS found a problem.
+
+Only allow apps you trust. You can read all of this app's code here, or [build it yourself](#build-it-yourself), which avoids the warning.
+
+### Install and open it
+
+1. Download **Keep-Awake.dmg** from the [latest release](https://github.com/ShivanshPro/keep-awake-mac/releases/latest).
+2. Double-click the DMG and drag **Keep Awake** onto **Applications**.
+3. Eject the **Keep Awake** disk in Finder. You can then delete the DMG.
+4. Open **Keep Awake** from Applications. macOS says it was not opened.
+5. Click **Done**. Don't click **Move to Trash**.
+6. Open **System Settings > Privacy & Security** and scroll down to **Security**.
+7. Next to the message about Keep Awake, click **Open Anyway**.
+8. Confirm, and enter your Mac password or use Touch ID if asked.
+
+The cup appears in the menu bar. You only need to do this once for each version you download.
+
+**On macOS 14 or earlier,** there is a shorter way: Control-click the app in Applications, choose **Open**, then click **Open** again.
+
+### If it doesn't work
+
+| Problem | What to do |
+| --- | --- |
+| There is no **Open Anyway** button | Try to open the app again, then go straight back to Privacy & Security. The button appears only for about an hour after you try |
+| The app opens but there is no cup | The menu bar may be full. See the tip under [Install](#install) |
+| Your Mac is managed by a company or school | An administrator may have blocked apps like this. Ask them |
+
+### Using Terminal instead
+
+This command removes the download mark that triggers the warning, for this app only:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Keep Awake.app"
+```
+
+Then open the app normally. Use this only for apps you trust.
