@@ -392,7 +392,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ]
         let credits = NSMutableAttributedString(string: "Made by iShivansh\nFree and open source\n\n", attributes: style)
         let profile = "https://github.com/ShivanshPro"
-        for (title, address) in [("GitHub: ShivanshPro", profile), ("Source code", profile + "/keep-awake-mac")] {
+        let links = [
+            ("ishivansh.com", "https://ishivansh.com"),
+            ("GitHub: ShivanshPro", profile),
+            ("Source code", profile + "/keep-awake-mac"),
+        ]
+        for (title, address) in links {
             var link = style
             link[.link] = URL(string: address)
             credits.append(NSAttributedString(string: title, attributes: link))

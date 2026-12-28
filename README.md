@@ -144,7 +144,7 @@ Bug reports and pull requests are welcome. Please include your Mac model and mac
 
 ## Credits
 
-Made by [iShivansh](https://github.com/ShivanshPro).
+Made by [iShivansh](https://ishivansh.com) ([GitHub](https://github.com/ShivanshPro)).
 
 ## License
 
