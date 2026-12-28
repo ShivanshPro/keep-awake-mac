@@ -1,0 +1,151 @@
+# Keep Awake
+
+A small, free menu bar app that stops your Mac from going to sleep. Click the cup to turn it on, and click again to turn it off.
+
+It can also keep the Mac running with the lid closed, and it turns itself off after a set time, on low battery, or when the Mac gets too hot.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png">
+  <img src="docs/settings-light.png" alt="The Keep Awake Settings window" width="504">
+</picture>
+
+## Features
+
+- **One-click control.** A filled cup means the Mac stays awake. An empty cup means it sleeps normally.
+- **Screen on or off.** Keep the screen on too, or let it turn off while the Mac keeps working.
+- **Lid-closed mode.** Keep the Mac running with the lid closed, without an external monitor.
+- **Timer.** Turn off automatically after 15 minutes to 24 hours.
+- **Battery limit.** Turn off when the battery falls to a level you choose.
+- **Heat limits.** Turn off when the battery or the chip gets too hot.
+- **Live temperatures.** See the battery and chip temperatures in the menu and in Settings.
+- **Open at login**, saved settings, and automatic light and dark mode.
+
+The app is one Swift file with no dependencies. It makes no network requests and collects no data.
+
+## Requirements
+
+- macOS 13 or later
+- Apple's Command Line Tools, to build the app:
+
+  ```bash
+  xcode-select --install
+  ```
+
+It was developed and tested on an Apple silicon Mac running macOS 27. The build script also targets Intel Macs, but that hasn't been tested, and the chip temperature will probably show as "not available" there.
+
+## Install
+
+```bash
+git clone https://github.com/ShivanshPro/keep-awake-mac.git
+cd keep-awake-mac
+bash build.sh --install
+```
+
+This builds the app, copies it to the `Applications` folder in your home folder, and opens it. To build without installing, run `bash build.sh` and look in the `build` folder.
+
+**Can't see the cup?** On a crowded menu bar, macOS may hide it. Quit a menu bar app you don't need, or hold ⌘ Command and drag the cup to the right.
+
+## Use
+
+| Action | Result |
+| --- | --- |
+| Click the cup | Turns Keep Awake on or off |
+| Right-click or Control-click the cup | Opens the menu |
+| Point at the cup | Shows the status, turn-off time and temperatures |
+
+### Settings
+
+| Setting | Default | Choices |
+| --- | --- | --- |
+| Turn off after | Never | 15 minutes to 24 hours |
+| Turn off when battery reaches | 10% | 5% to 90%, or Never |
+| Turn off when battery heats to | 45 °C | 35 to 55 °C, or Never |
+| Turn off when chip heats to | 100 °C | 60 to 105 °C, or Never |
+| Keep the screen on too | On | On or off |
+| Open at login | Off | On or off |
+
+- The timer starts each time you turn Keep Awake on. Changing the time restarts it.
+- The battery level limit applies only when the charger is not connected.
+- The chip must stay at its limit for 1 minute, because short spikes are normal.
+- After the app turns itself off, the menu shows why. It stays off until you click the cup.
+
+## Lid-closed mode
+
+> [!WARNING]
+> Keep the Mac on a hard, open surface in this mode. Never put it in a bag, where it can overheat.
+
+macOS normally sleeps when you close the lid, and an ordinary app can't prevent that. This mode uses the system setting `pmset disablesleep`, which needs an administrator password each time you turn it on. macOS shows the password prompt, and the app never sees the password.
+
+Normal sleep comes back when any of these happens:
+
+- You turn off lid-closed mode or Keep Awake.
+- The app quits or crashes.
+- The battery falls to your limit while the charger is not connected. If the limit is Never, this mode still stops at 10%.
+- A timer or heat limit is reached.
+
+If the Mac shuts down suddenly in this mode, the setting may stay on. You can check it with `pmset -g`: `SleepDisabled 1` means it is still on. To restore normal sleep:
+
+```bash
+sudo pmset -a disablesleep 0
+```
+
+## How the code works
+
+| File | Purpose |
+| --- | --- |
+| `main.swift` | The whole app |
+| `Info.plist` | App details. `LSUIElement` keeps the app out of the Dock |
+| `build.sh` | Compiles, signs locally and optionally installs the app |
+
+`main.swift` has two classes.
+
+### `Temperatures`
+
+Reads the built-in sensors and reports the hottest battery sensor and the hottest chip sensor.
+
+macOS has no public API for these readings, so the class looks up private IOKit functions (`IOHIDEventSystemClient…`) while the app runs. If a future macOS version removes them, the app shows "not available" and the heat limits stop working, but everything else continues.
+
+### `AppDelegate`
+
+| Part | What it does |
+| --- | --- |
+| `apply()` | Saves the state and holds or releases the two power assertions |
+| `hold()` | Creates or releases one assertion with `IOPMAssertionCreateWithName` |
+| `tick()` | Runs every 5 seconds, reads the temperatures and checks every limit |
+| `reasonToStop()` | Decides whether the timer, battery or heat should turn the app off |
+| `refresh()` | Updates the icon, tooltip and temperatures |
+| `makeMenu()` | Builds the right-click menu from the current state |
+| `buildSettings()` | Builds the Settings window with standard controls, which follow light and dark mode |
+| `toggleLid()` and `helper()` | Turn lid-closed mode on and off |
+
+**Staying awake.** The app holds a `PreventUserIdleSystemSleep` assertion while it is on, and a `PreventUserIdleDisplaySleep` assertion if the screen should stay on too. macOS drops both if the app stops. To see them, run `pmset -g assertions`.
+
+**The lid-closed helper.** After you enter the password, `helper()` runs a short shell loop as root:
+
+1. It turns on `disablesleep`.
+2. Every 2 seconds it checks that a temporary flag file still exists, the app is still running, and the battery is above the limit stored in that file.
+3. When any check fails, it turns off `disablesleep` and exits.
+
+The app ends the mode by deleting the flag file, so no second password is needed. Because the helper is a separate process, it restores normal sleep even if the app crashes.
+
+## Uninstall
+
+1. Turn off **Open at Login** in the menu, then choose **Quit**.
+2. Delete `Keep Awake.app` from the `Applications` folder in your home folder.
+3. To remove the saved settings too:
+
+   ```bash
+   defaults delete local.keepawake
+   ```
+
+## Contributing
+
+Bug reports and pull requests are welcome. Please include your Mac model and macOS version with a bug report.
+
+## Credits
+
+Made by [iShivansh](https://github.com/ShivanshPro).
+
+## License
+
+[MIT](LICENSE). You are free to use, change and share it.
